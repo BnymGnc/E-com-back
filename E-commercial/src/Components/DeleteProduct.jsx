@@ -5,7 +5,7 @@ import { FaEdit, FaTrash, FaSave, FaTimes } from "react-icons/fa";
 function DeleteProduct() {
   const [products, setProducts] = useState([]);
   const [editingId, setEditingId] = useState(null);
-  const [editValue, setEditValue] = useState({ name: "", price: "" });
+  const [editValue, setEditValue] = useState({ name: "", price: "", discount: 0 });
 
   const fetchProducts = async () => {
     try {
@@ -24,7 +24,7 @@ function DeleteProduct() {
       await axios.delete(`http://127.0.0.1:5000/product/delete/${id}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
-      setProducts(products.filter(prod => prod.id !== id));
+      setProducts(products.filter(p => p.id !== id));
     } catch (err) {
       console.error(err);
     }
@@ -32,12 +32,12 @@ function DeleteProduct() {
 
   const startEdit = (prod) => {
     setEditingId(prod.id);
-    setEditValue({ name: prod.name, price: prod.price });
+    setEditValue({ name: prod.name, price: prod.price, discount: prod.discount || 0 });
   };
 
   const cancelEdit = () => {
     setEditingId(null);
-    setEditValue({ name: "", price: "" });
+    setEditValue({ name: "", price: "", discount: 0 });
   };
 
   const saveEdit = async (id) => {
@@ -45,7 +45,7 @@ function DeleteProduct() {
       await axios.put(`http://127.0.0.1:5000/product/edit/${id}`, editValue, {
         headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
       });
-      setProducts(products.map(prod => (prod.id === id ? { ...prod, ...editValue } : prod)));
+      setProducts(products.map(p => (p.id === id ? { ...p, ...editValue } : p)));
       cancelEdit();
     } catch (err) {
       console.error(err);
@@ -57,14 +57,16 @@ function DeleteProduct() {
   }, []);
 
   return (
-    <div className="container mt-4 " style={{marginBottom:"50px "}}>
-       <div  style={{textAlign:"center"}}><h3 style={{margin:"30px 0px"}}>Product Edit</h3></div>
+    <div className="container mt-4" style={{ marginBottom: "50px" }}>
+      <div style={{ textAlign: "center" }}>
+        <h3 style={{ margin: "30px 0" }}>Product Edit</h3>
+      </div>
       <div className="d-flex flex-wrap gap-2">
         {products.map(prod => (
           <div
             key={prod.id}
             className="d-flex justify-content-between align-items-center p-2 border rounded"
-            style={{ width: "400px", flexWrap: "wrap",marginLeft:"15px" }}
+            style={{ width: "400px", flexWrap: "wrap", marginLeft: "15px" }}
           >
             <div style={{ flexGrow: 1, display: "flex", gap: "5px", flexWrap: "wrap" }}>
               {editingId === prod.id ? (
@@ -83,9 +85,16 @@ function DeleteProduct() {
                     placeholder="Price"
                     style={{ width: "80px" }}
                   />
+                  <input
+                    type="number"
+                    value={editValue.discount}
+                    onChange={(e) => setEditValue({ ...editValue, discount: e.target.value })}
+                    placeholder="Discount"
+                    style={{ width: "80px" }}
+                  />
                 </>
               ) : (
-                <span>{prod.name} - {prod.price} TL</span>
+                <span>{prod.name} - {prod.price} TL {prod.discount > 0 && `(Discount: ${prod.discount}%)`}</span>
               )}
             </div>
             <div>

@@ -4,6 +4,7 @@ import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
 import { addToBasket, setSearchTerm } from "../store/productSlice";
 import Footer from "../Components/Footer";
+import { useNavigate } from "react-router-dom";
 
 function Shop() {
   const [products, setProducts] = useState([]);
@@ -13,6 +14,8 @@ function Shop() {
   const [currentSlide, setCurrentSlide] = useState(0);
 
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   const searchTerm = useSelector(state => state.product.searchTerm);
 
   useEffect(() => {
@@ -69,6 +72,7 @@ function Shop() {
 
   const handleBuy = (product) => {
     dispatch(addToBasket(product));
+    
   };
 
   const handleCategoryClick = (catName) => {
@@ -93,8 +97,12 @@ function Shop() {
           <div
             style={{
               position: "relative",
-              width: "76%",
-              margin: "10px 12%",
+              marginLeft: "22%",
+              marginBottom: "30px",
+              borderRadius: "8px",
+              marginTop: "30px",
+              width: "56%",
+             
             }}
           >
             <img
@@ -102,37 +110,44 @@ function Shop() {
               src={sliderProducts[currentSlide].imageUrl}
               alt="slider"
               style={{
-                width: "100%",
+                marginLeft: "5%",
+                width: "90%",
                 height: "300px",
                 borderRadius: "3%",
                 objectFit: "cover",
                 marginBottom: "20px",
               }}
             />
-            <div
-              style={{
-                position: "absolute",
-                bottom: "15px",
-                right: "13px",
-                backgroundColor: "rgba(0,0,0,0.5)",
-                color: "white",
-                padding: "8px 15px",
-                borderRadius: "8px",
-                fontSize: "16px",
-                fontWeight: "500",
-                marginBottom: "5px",
-                maxWidth: "70%",
-                overflow: "hidden",
-              }}
-            >
-              {sliderProducts[currentSlide].name}
-            </div>
+           <div
+  style={{
+    position: "absolute",
+    width: "20%",
+    bottom: "-19px",
+    left: "50%",            
+    transform: "translateX(-50%)", 
+    backgroundColor: "rgba(0,0,0,0.5)",
+    color: "white",
+    padding: "6px 12px",
+    borderRadius: "12px",
+    fontSize: "18px",
+    fontWeight: "600",
+    maxWidth: "70%",
+    overflow: "hidden",
+    textOverflow: "ellipsis",
+    whiteSpace: "nowrap",
+    textAlign: "center",     // yazıyı kutu içinde ortala
+    boxShadow: "1px 1px 5px rgba(0,0,0,0.3)",
+  }}
+>
+  {sliderProducts[currentSlide].name}
+</div>
+
             <button
               onClick={handlePrev}
               style={{
                 position: "absolute",
                 top: "50%",
-                left: "15px",
+                left: "5px",
                 background: "transparent",
                 border: "none",
                 color: "#6c757d",
@@ -147,7 +162,7 @@ function Shop() {
               style={{
                 position: "absolute",
                 top: "50%",
-                right: "15px",
+                right: "10px",
                 background: "transparent",
                 border: "none",
                 color: "#6c757d",
@@ -167,6 +182,8 @@ function Shop() {
             overflow: "hidden",
             textOverflow: "ellipsis",
             margin: "0 auto 20px auto",
+            justifyContent: "center",
+  
           }}
         >
           <button
@@ -191,79 +208,168 @@ function Shop() {
         </div>
 
         <hr style={{ width: "97%" }} />
+<div
+  style={{
+    display: "flex",
+    flexWrap: "wrap",
+    justifyContent: "center", // ortala
+    gap: "20px",
+    width: "95%",
+    margin: "0 auto",
+  }}
+>
+  {products.map((product) => (
+  <div
+    className="mb-3"
+    key={product.id}
+    style={{
+      flex: "0 0 calc(10% - 20px)", 
+      margin: "10px",
+      minWidth: "220px",
+      boxSizing: "border-box",
+    }}
+  >
+    <div className="card" style={{ width: "100%" }}>
+      <a
+        href={`http://localhost:5173/product/${product.id}`}
+        className="Hyper-link"
+        style={{
+          display: "inline",
+          color: "inherit",
+          textDecoration: "none",
+        }}
+      >
+        <img
+          src={product.imageUrl}
+          className="card-img-top"
+          alt={product.name}
+          style={{
+            width: "100%",
+            height: "200px",
+            borderRadius: "3%",
+            objectFit: "cover",
+          }}
+        />
+      </a>
+      <div className="card-body">
+        <h5
+          className="card-title"
+          style={{
+            textAlign: "center",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            textOverflow: "ellipsis", // product name fazla uzun olursa ...
+          }}
+        >
+          {product.name}
+        </h5>
+        <p
+          className="card-text"
+          style={{
+            maxHeight: "30px",
+            overflow: "hidden",
+            textOverflow: "ellipsis",
+            whiteSpace: "nowrap",
+            fontSize: "11px",
+          }}
+        >
+          {product.description}
+        </p>
 
-        {products.map((product) => (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+          }}
+        >
+          {/* Fiyat kutusu sabit yükseklikte */}
           <div
-            className="col-md-3 mb-3"
-            key={product.id}
-            style={{ margin: "10px 10px", width: "18%", minWidth: "200px" }}
+            style={{
+              textAlign: "center",
+              minWidth: "60px",
+              height: "60px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+            }}
           >
-            <div className="card" style={{ width: "100%" }}>
-              <a
-                href={`http://localhost:5173/product/${product.id}`}
-                className="Hyper-link"
-                style={{
-                  display: "inline",
-                  color: "inherit",
-                  textDecoration: "none",
-                }}
-              >
-                <img
-                  src={product.imageUrl}
-                  className="card-img-top"
-                  alt={product.name}
-                  style={{
-                    width: "100%",
-                    height: "200px",
-                    borderRadius: "3%",
-                    objectFit: "cover",
-                  }}
-                />
-              </a>
-              <div className="card-body">
-                <h5 className="card-title">{product.name}</h5>
-                <p
-                  className="card-text"
-                  style={{
-                    maxHeight: "30px",
-                    overflow: "hidden",
-                    textOverflow: "ellipsis",
-                    whiteSpace: "nowrap",
-                    fontSize: "11px",
-                  }}
-                >
-                  {product.description}
-                </p>
+            {product.discount > 0 ? (
+              <>
                 <div
                   style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
+                    fontSize: "12px",
+                    textDecoration: "line-through",
+                    color: "gray",
+                    lineHeight: "1.2",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis", // üstü çizili fiyat kısalırsa ...
                   }}
                 >
-                  <p
-                    className="card-text"
-                    style={{
-                      fontSize: "17px",
-                      marginBottom: "0",
-                      fontWeight: "600",
-                    }}
-                  >
-                    {product.price} TL
-                  </p>
-                  <div style={{ display: "flex", alignItems: "center" }}>
-                    <button
-                      className="btn btn-secondary btn-sml"
-                      onClick={() => handleBuy(product)}
-                    >
-                      Buy
-                    </button>
-                  </div>
+                  {product.price} TL
                 </div>
+                <div
+                  style={{
+                    fontSize: "16px",
+                    fontWeight: "600",
+                    maxWidth:"90px",
+                    lineHeight: "1.2",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis", // indirimli fiyat kısalırsa ...
+                  }}
+                >
+                  {(product.price * (1 - product.discount / 100)).toFixed(2)} TL
+                </div>
+                <div
+                  style={{
+                    fontSize: "12px",
+                    color: "green",
+                    fontWeight: "500",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis", // % indirim kısalırsa ...
+                  }}
+                >
+                  %{product.discount} indirim
+                </div>
+              </>
+            ) : (
+              <div
+                style={{
+                  fontSize: "16px",
+                  fontWeight: "600",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis", // fiyat kısalırsa ...
+                }}
+              >
+                {product.price} TL
               </div>
-            </div>
+            )}
           </div>
-        ))}
+
+          <div style={{ display: "flex", alignItems: "center" }}>
+            <button
+              className="btn btn-secondary btn-sml"
+              onClick={() => {
+                handleBuy(product);
+                navigate("/product/" + product.id);
+              }}
+            >
+              Buy
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+))}
+
+</div>
+
+
       </div>
 
       <div

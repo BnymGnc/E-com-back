@@ -1,30 +1,26 @@
 // src/store/store.js
-import { configureStore } from '@reduxjs/toolkit';
+import { configureStore, combineReducers } from '@reduxjs/toolkit';
+import { persistStore, persistReducer, FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER } from 'redux-persist';
+import storage from 'redux-persist/lib/storage';
 import productReducer from './productSlice';
-import {
-  persistStore,
-  persistReducer,
-  FLUSH,
-  REHYDRATE,
-  PAUSE,
-  PERSIST,
-  PURGE,
-  REGISTER,
-} from 'redux-persist';
-import storage from 'redux-persist/lib/storage'; // localStorage
+import userReducer from './userSlice';
+
+// Kombine reducer
+const rootReducer = combineReducers({
+  product: productReducer,
+  user: userReducer,
+});
 
 const persistConfig = {
   key: 'root',
   storage,
-  whitelist: ['basketProducts'], // sadece basketProducts kalıcı olacak
+  whitelist: ['product', 'user'], // ikisini de persist et
 };
 
-const persistedReducer = persistReducer(persistConfig, productReducer);
+const persistedReducer = persistReducer(persistConfig, rootReducer);
 
 export const store = configureStore({
-  reducer: {
-    product: persistedReducer,
-  },
+  reducer: persistedReducer,
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
       serializableCheck: {
@@ -34,3 +30,4 @@ export const store = configureStore({
 });
 
 export const persistor = persistStore(store);
+export default store;

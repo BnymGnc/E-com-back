@@ -18,18 +18,20 @@ function Login({ setIsLoggedIn, setUserName }) {
     try {
       const res = await axios.post("http://127.0.0.1:5000/login", { email, password });
 
+      // Token ve role bilgisi localStorage'a
       localStorage.setItem("token", res.data.access_token);
       localStorage.setItem("role", res.data.role);
       localStorage.setItem("name", res.data.name);
 
-      // *** Burada sadece email'i Redux'a gönderiyoruz (password göndermiyoruz) ***
+      // Redux store'a inputtan gelen email'i gönderiyoruz
       dispatch(setUserLogin({ email }));
 
       setIsLoggedIn(true);
       setUserName(res.data.name);
 
+      // Role göre yönlendirme
       if (res.data.role === "admin") navigate("/admin");
-      else navigate("/");
+      else navigate("/"); // normal kullanıcı anasayfaya
     } catch (err) {
       if (err.response && err.response.status === 401) setMessage("Invalid email or password");
       else setMessage("Login failed. Please try again.");

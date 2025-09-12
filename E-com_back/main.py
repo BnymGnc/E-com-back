@@ -3,7 +3,7 @@ from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, jwt_required, get_jwt_identity
 from werkzeug.security import generate_password_hash, check_password_hash
-from models import User, Role, Product, Category
+from models import User, Role, Product, Category, Cart
 from config import db, app
 
 app.config["JWT_SECRET_KEY"] = "super-secret"  
@@ -49,27 +49,32 @@ def getUserById(id):
     return jsonify({"error": "User not found"}), 404
 
 @app.route('/user/add', methods=['POST'])
-def addUser():
-    data = request.json
-    if not data:
-        return jsonify({"error": "Missing JSON"}), 400
+def add_user():
+    data = request.get_json()
 
-    name = data.get('name')
-    email = data.get('email')
-    password = data.get('password')
-    role_name = data.get('role', 'user')
+    # Gerekli alan kontrolü
+    if not data.get('name') or not data.get('email') or not data.get('password'):
+        return jsonify({'error': 'Name, email, and password are required'}), 422
 
-    role = Role.query.filter_by(name=role_name).first()
+    # Email kontrolü
+    if User.query.filter_by(email=data['email']).first():
+        return jsonify({'error': 'User with this email already exists'}), 422
+
+    role = Role.query.get(data.get('role_id', 2))  # default user role
     if not role:
-        return jsonify({"error": f"Role '{role_name}' not found"}), 400
+        return jsonify({'error': 'Role not found'}), 422
 
-    user = User(name=name, email=email, role=role)
-    user.set_password(password)  
+    new_user = User(
+        name=data['name'],
+        email=data['email'],
+        role=role
+    )
+    new_user.set_password(data['password'])  # şifreyi hashle
 
-    db.session.add(user)
+    db.session.add(new_user)
     db.session.commit()
 
-    return jsonify(user.to_json()), 201
+    return jsonify({'message': 'User added successfully!', 'user': new_user.to_json()}), 201
 
 @app.route('/user/edit/<int:id>', methods=['PUT'])
 def editUser(id):
@@ -118,9 +123,16 @@ def addProduct():
     price = data.get('price')
     description = data.get('description')
     imageUrl = data.get('imageUrl')
-    
+    discount = data.get('discount', 0) 
 
-    new_product = Product(name=name, price=price, description=description, imageUrl=imageUrl ,category_id=category_id)
+    new_product = Product(
+        name=name, 
+        price=price, 
+        description=description, 
+        imageUrl=imageUrl,
+        discount=discount,
+        category_id=data.get('category_id')
+    )
     db.session.add(new_product)
     db.session.commit()
     return jsonify(new_product.to_json()), 201
@@ -136,6 +148,7 @@ def editProduct(id):
     product.price = data.get('price', product.price)
     product.description = data.get('description', product.description)
     product.imageUrl = data.get('imageUrl', product.imageUrl)
+    product.discount = data.get('discount', product.discount)  # indirim güncelle
 
     db.session.commit()
     return jsonify(product.to_json())
@@ -149,7 +162,6 @@ def deleteProduct(id):
     db.session.delete(product)
     db.session.commit()
     return jsonify({"message": "Product deleted successfully"})
-
 
 # ================== CATEGORY ==================
 @app.route('/category/getall', methods=['GET'])
@@ -252,10 +264,62 @@ def deleteRole(id):
     db.session.commit()
     return jsonify({"message": "Role deleted successfully"})
 
+@app.route("/cart/add", methods=["POST"])
+@jwt_required()
+def add_to_cart():
+    data = request.json
+    user_identity = get_jwt_identity()
+    user_id = user_identity["id"]
+
+    product_id = data.get("product_id")
+    quantity = data.get("quantity", 1)
+
+    if not product_id:
+        return jsonify({"error": "Product ID is required"}), 400
+
+    product = Product.query.get(product_id)
+    if not product:
+        return jsonify({"error": "Product not found"}), 404
+
+    cart_item = Cart.query.filter_by(user_id=user_id, product_id=product_id).first()
+    if cart_item:
+        cart_item.quantity += quantity
+    else:
+        cart_item = Cart(user_id=user_id, product_id=product_id, quantity=quantity)
+        db.session.add(cart_item)
+
+    db.session.commit()
+    return jsonify(cart_item.to_json()), 201
+
+
+@app.route("/cart/get", methods=["GET"])
+@jwt_required()
+def get_cart():
+    user_identity = get_jwt_identity()
+    user_id = user_identity["id"]
+
+    cart_items = Cart.query.filter_by(user_id=user_id).all()
+    return jsonify([item.to_json() for item in cart_items])
+
+
+@app.route("/cart/remove/<int:cart_id>", methods=["DELETE"])
+@jwt_required()
+def remove_from_cart(cart_id):
+    user_identity = get_jwt_identity()
+    user_id = user_identity["id"]
+
+    cart_item = Cart.query.filter_by(id=cart_id, user_id=user_id).first()
+    if not cart_item:
+        return jsonify({"error": "Cart item not found"}), 404
+
+    db.session.delete(cart_item)
+    db.session.commit()
+    return jsonify({"msg": "Item removed from cart"}), 200
 
 if __name__ == "__main__":
     with app.app_context():
-        db.create_all()  # tabloları oluştur
+      
+        db.create_all()
 
         # Admin rolü varsa alma, yoksa ekle
         admin_role = Role.query.filter_by(name="admin").first()

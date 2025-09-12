@@ -10,6 +10,7 @@ class Role(db.Model):
     def to_json(self):
         return {"id": self.id, "name": self.name}
 
+
 class User(db.Model):
     __tablename__ = "users"
     id = db.Column(db.Integer, primary_key=True)
@@ -18,6 +19,8 @@ class User(db.Model):
     password = db.Column(db.String(150), nullable=False)
     role_id = db.Column(db.Integer, db.ForeignKey('roles.id'))
     role = db.relationship('Role', back_populates='users')
+
+    carts = db.relationship("Cart", back_populates="user", cascade="all, delete-orphan")
 
     def set_password(self, password):
         self.password = generate_password_hash(password)
@@ -32,6 +35,8 @@ class User(db.Model):
             "email": self.email,
             "role": self.role.name if self.role else None
         }
+
+
 class Category(db.Model):
     __tablename__ = 'categories'
     id = db.Column(db.Integer, primary_key=True)
@@ -39,10 +44,8 @@ class Category(db.Model):
     products = db.relationship('Product', back_populates='category')
 
     def to_json(self):
-        return {
-            "id": self.id,
-            "name": self.name
-        }
+        return {"id": self.id, "name": self.name}
+
 
 class Product(db.Model):
     __tablename__ = 'products'
@@ -51,8 +54,11 @@ class Product(db.Model):
     price = db.Column(db.Float, nullable=False)
     description = db.Column(db.String(150), nullable=False)
     imageUrl = db.Column(db.String(150), nullable=False)
+    discount = db.Column(db.Float, default=0)
     category_id = db.Column(db.Integer, db.ForeignKey('categories.id'))
     category = db.relationship('Category', back_populates='products')
+
+    carts = db.relationship("Cart", back_populates="product", cascade="all, delete-orphan")
 
     def to_json(self):
         return {
@@ -61,7 +67,26 @@ class Product(db.Model):
             "price": self.price,
             "description": self.description,
             "imageUrl": self.imageUrl,
+            "discount": self.discount,
             "category": self.category.name if self.category else None
         }
 
 
+class Cart(db.Model):
+    __tablename__ = "carts"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey("products.id"), nullable=False)
+    quantity = db.Column(db.Integer, default=1)
+
+    user = db.relationship("User", back_populates="carts")
+    product = db.relationship("Product", back_populates="carts")
+
+    def to_json(self):
+        return {
+            "id": self.id,
+            "user": self.user.name if self.user else None,
+            "product": self.product.name if self.product else None,
+            "quantity": self.quantity,
+            "product_detail": self.product.to_json() if self.product else None
+        }

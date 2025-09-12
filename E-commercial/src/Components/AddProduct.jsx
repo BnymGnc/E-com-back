@@ -5,12 +5,12 @@ import "../Css/AddProduct.css";
 function AddProduct() {
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
+  const [discount, setDiscount] = useState(0);
   const [categoryid, setCategoryid] = useState('');
   const [description, setDescription] = useState('');
   const [imageUrl, setImageUrl] = useState('');
   const [message, setMessage] = useState('');
   const [categories, setCategories] = useState([]);
-  
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -23,30 +23,36 @@ function AddProduct() {
     };
     fetchCategories();
   }, []);
+
 const addingProduct = async (e) => {
   e.preventDefault();
   setMessage('');
   try {
     const res = await axios.post('http://127.0.0.1:5000/product/add', {
       name,
-      price,
+      price: parseFloat(price),
+      discount: parseFloat(discount) || 0,
       description,
       imageUrl,
-      category: {
-        id: categoryid
-  }
+      category_id: categoryid
     });
+
     if (res.status === 200 || res.status === 201) {
       setMessage('Product added successfully!');
+      setName('');
+      setPrice('');
+      setDiscount(0);
+      setCategoryid('');
+      setDescription('');
+      setImageUrl('');
     } else {
       setMessage('Adding failed.');
     }
   } catch (err) {
     console.error("Backend Error:", err.response?.data || err.message);
-    setMessage('Adding error.');
+    setMessage('Adding error: ' + (err.response?.data?.error || ''));
   }
 };
-
 
   return (
     <>
@@ -74,6 +80,15 @@ const addingProduct = async (e) => {
             style={{marginBottom:"10px"}}
             required
           />
+          <input
+            className='form-control'
+            type="number"
+            placeholder="Discount"
+            value={discount}
+            onChange={e => setDiscount(e.target.value)}
+            style={{marginBottom:"10px"}}
+            required
+          />
           <select
             className="form-select" 
             aria-label="Default select example"
@@ -91,8 +106,8 @@ const addingProduct = async (e) => {
             className='form-control'
             type="text"
             placeholder="Image URL"
-            value={ imageUrl}
-            onChange={e =>  setImageUrl(e.target.value)}
+            value={imageUrl}
+            onChange={e => setImageUrl(e.target.value)}
             style={{marginBottom:"10px"}}
             required
           />

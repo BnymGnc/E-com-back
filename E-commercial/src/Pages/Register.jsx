@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom'; // useNavigate import edildi
 
 function Register() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [message, setMessage] = useState('');
+
+  const navigate = useNavigate(); // useNavigate hook'u
 
   const addingUser = async (e) => {
     e.preventDefault();
@@ -16,7 +19,7 @@ function Register() {
         name,
         email,
         password,
-        role_id: 2  // user rolü
+        role_id: 2
       });
 
       if (res.status === 201) {
@@ -24,6 +27,9 @@ function Register() {
         setName('');
         setEmail('');
         setPassword('');
+        setTimeout(() => {
+          navigate('/login'); // başarılı kayıt sonrası yönlendirme
+        }, 1000); // 1 saniye bekletip mesajı göster
       }
     } catch (error) {
       console.error(error.response?.data || error.message);
@@ -76,11 +82,17 @@ function Register() {
               required
             />
           </div>
-        </div>
+        </div> 
 
-        {message && <p style={{ color: 'red' }}>{message}</p>}
+          <div style={{marginBottom:"20px" }}><a
+              href="http://localhost:5173/login"
+              style={{ fontSize: 'small', color: 'rgb(47, 47, 158)', textDecoration: 'none' }}>
+              Go to Login Page.
+            </a>
+            </div>
 
         <button type="submit" className="btn btn-secondary">Register</button>
+        {message && <p style={{ color: message.includes('successfully') ? 'green' : 'red' }}>{message}</p>}
       </form>
     </div>
   );

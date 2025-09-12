@@ -7,7 +7,7 @@ import { setSearchTerm, clearBasket } from "../store/productSlice";
 function Navbar({ isLoggedIn, setIsLoggedIn, setUserName }) {
   const [visible, setVisible] = useState(false);
   const navigate = useNavigate();
-  const location = useLocation(); // sayfa yolunu öğrenmek için
+  const location = useLocation(); 
   const role = localStorage.getItem("role");
   const dispatch = useDispatch();
   const searchTerm = useSelector((state) => state.product.searchTerm);
@@ -41,6 +41,22 @@ function Navbar({ isLoggedIn, setIsLoggedIn, setUserName }) {
     e.preventDefault();
     dispatch(setSearchTerm(localSearch));
   };
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth < 768) { // örnek: 768px altı için gizle
+        setVisible(true);
+      } else {
+        setVisible(false);
+      }
+    };
+
+    handleResize(); // component mount olduğunda çalıştır
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
 
   return (
     <nav
